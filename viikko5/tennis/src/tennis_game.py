@@ -5,7 +5,10 @@ class TennisGame:
         self.score_names = ["Love", "Fifteen", "Thirty", "Forty"]
 
     def won_point(self, player_name):
-        self.player_scores[0 if player_name == self.player_names[0] else 1] += 1
+        if player_name not in self.player_names:
+            raise ValueError(f"Unknown player: {player_name}")
+
+        self.player_scores[self.player_names.index(player_name)] += 1
 
     def get_score(self):
         if self.player_scores[0] == self.player_scores[1]:
