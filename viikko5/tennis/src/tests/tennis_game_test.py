@@ -60,3 +60,11 @@ class TestTennis(unittest.TestCase):
             (p1_points, p2_points, score) = test_case
             game = play_game(p1_points, p2_points)
             self.assertEqual(score, game.get_score())
+
+    def test_unknown_player_cannot_win_point(self):
+        game = TennisGame("player1", "player2")
+
+        with self.assertRaises(ValueError):
+            game.won_point("unknown player")
+
+        self.assertEqual("Love-All", game.get_score())
