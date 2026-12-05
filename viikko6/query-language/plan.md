@@ -1,0 +1,7 @@
+# Agent-created parser
+
+The agent created a very simple plan initially. It was very vage on how to implement the changes, consisting of little to no technical details. It did however explain what functions needed to be used, what they did, what order to implement them and how the would utilize the code in the rest of the repository. Since I thought the plan looked good, I instructed the agent to also add support for parenthal clauses.
+
+The code that the agent then created followed the plan it itself had deviced, consisting of the same functions and classes and worked the same was as planned. Since a parser is quite the technical bit indeed for the uninitiated and the functions contain lots of technical terminology, it is a bit hard to grasp how exactly each bit of the code connects to each other, though reading through it and looking at it in detail, I think I understand most of it. It would be good for the agent to create a long comment in the start of the class in such cases, so that the reader can get a better understanding on how the class works.
+
+What did I learn? I think I've understood that the agent is quite good at creating technically advanced code as well as tests, though it should always be instructed to include thorough explainations so that readability doesn't suffer. Especially if the project relies heavily on AI-created code, it will easily get out of hand when trying to understand it.
