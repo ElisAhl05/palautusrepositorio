@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="fi">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Kivi, paperi, sakset</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+  <body>
+    <main class="shell">
+      <header class="hero">
+        <p class="eyebrow">Klassinen kaksintaistelu</p>
+        <h1>Kivi, paperi,<br><span>sakset.</span></h1>
+        <p class="intro">Valitse siirtosi ja katso, kumpi vie kierroksen.</p>
+      </header>
+
+      {% if error %}<p class="notice" role="alert">{{ error }}</p>{% endif %}
+
+      {% if not game %}
+        <section class="panel">
+          <div class="section-heading">
+            <p class="eyebrow">Aloita peli</p>
+            <h2>Valitse vastustaja</h2>
+          </div>
+          <div class="mode-grid">
+            {% for mode, details in modes.items() %}
+              <form method="post" action="{{ url_for('new_game') }}">
+                <input type="hidden" name="mode" value="{{ mode }}">
+                <button class="mode-card" type="submit">
+                  <span class="mode-icon">{{ loop.index }}</span>
+                  <span class="mode-name">{{ details[0] }}</span>
+                  <span class="mode-arrow" aria-hidden="true">↗</span>
+                </button>
+              </form>
+            {% endfor %}
+          </div>
+        </section>
+      {% else %}
+        <section class="panel game-panel">
+          <div class="game-topline">
+            <div>
+              <p class="eyebrow">Pelimuoto</p>
+              <h2>{{ game.mode_name }}</h2>
+            </div>
+            <form method="post" action="{{ url_for('reset') }}">
+              <button class="text-button" type="submit">Uusi peli <span aria-hidden="true">↻</span></button>
+            </form>
+          </div>
+
+          <div class="scoreboard" aria-label="Pelitilanne">
+            <div><span class="score-label">Sinä</span><strong>{{ game.judge.ekan_pisteet }}</strong></div>
+            <span class="score-divider">:</span>
+            <div><span class="score-label">Vastustaja</span><strong>{{ game.judge.tokan_pisteet }}</strong></div>
+            <div class="draw-score"><span class="score-label">Tasapelit</span><strong>{{ game.judge.tasapelit }}</strong></div>
+          </div>
+
+          {% if not game.finished %}
+            <form method="post" action="{{ url_for('play') }}" class="move-form">
+              {% if game.mode == 'pvp' %}
+                <label class="opponent-select" for="player-move">Ensimmäisen pelaajan siirto</label>
+                <select id="player-move" name="move" required>
+                  {% for move, name in moves.items() %}<option value="{{ move }}">{{ name }}</option>{% endfor %}
+                </select>
+                <label class="opponent-select" for="opponent-move">Toisen pelaajan siirto</label>
+                <select id="opponent-move" name="opponent_move" required>
+                  {% for move, name in moves.items() %}<option value="{{ move }}">{{ name }}</option>{% endfor %}
+                </select>
+                <button class="submit-moves" type="submit">Paljasta siirrot <span aria-hidden="true">→</span></button>
+              {% else %}
+                <p class="eyebrow">Sinun siirtosi</p>
+                <div class="move-grid">
+                  {% for move, name in moves.items() %}
+                    <button type="submit" name="move" value="{{ move }}" class="move-button">
+                      <span class="move-emoji" aria-hidden="true">{{ {'k': '✊', 'p': '✋', 's': '✌️'}[move] }}</span>
+                      <span>{{ name }}</span>
+                    </button>
+                  {% endfor %}
+                </div>
+              {% endif %}
+            </form>
+          {% else %}
+            <p class="notice">Peli päättyi. Aloita uusi peli jatkaaksesi.</p>
+          {% endif %}
+        </section>
+
+        {% if game.rounds %}
+          <section class="panel history-panel">
+            <div class="section-heading">
+              <p class="eyebrow">Viimeisin kierros</p>
+              <h2>{{ game.rounds[-1].outcome }}</h2>
+            </div>
+            <div class="round-result">
+              <span>{{ moves[game.rounds[-1].first] }}</span>
+              <span class="versus">vs</span>
+              <span>{{ moves[game.rounds[-1].second] }}</span>
+            </div>
+          </section>
+        {% endif %}
+      {% endif %}
+
+      <footer><span>k = kivi</span><span>p = paperi</span><span>s = sakset</span></footer>
+    </main>
+  </body>
+</html>

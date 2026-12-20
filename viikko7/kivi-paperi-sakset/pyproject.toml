@@ -3,4 +3,6 @@ name = "kivi-paperi-sakset"
 version = "0.1.0"
 description = ""
 requires-python = ">=3.14"
-dependencies = []
+dependencies = [
+    "flask>=3.1,<4",
+]
