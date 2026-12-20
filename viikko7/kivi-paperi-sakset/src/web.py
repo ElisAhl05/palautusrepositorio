@@ -39,11 +39,38 @@ def current_game():
 @app.get("/")
 def index():
     game = current_game()
+    player_score = opponent_score = match_winner = None
+    last_round = None
+    if game is not None:
+        judge = game["judge"]
+        if game["switched"]:
+            player_score, opponent_score = judge.tokan_pisteet, judge.ekan_pisteet
+        else:
+            player_score, opponent_score = judge.ekan_pisteet, judge.tokan_pisteet
+
+        if game["finished"] and judge.peli_paattynyt():
+            winner_is_player = (judge.voittaja() == 2) if game["switched"] else (judge.voittaja() == 1)
+            match_winner = "Sinä voitit pelin!" if winner_is_player else "Vastustaja voitti pelin."
+
+        if game["rounds"]:
+            last_round = game["rounds"][-1]
+            winner_side = last_round["winner_side"]
+            if winner_side == 0:
+                last_round = {**last_round, "outcome": "Tasapeli"}
+            else:
+                player_won = (winner_side == 2) if game["switched"] else (winner_side == 1)
+                outcome = "Voitit kierroksen!" if player_won else "Vastustaja voitti kierroksen."
+                last_round = {**last_round, "outcome": outcome}
+
     return render_template(
         "index.html",
         modes=GAME_MODES,
         game=game,
         moves=MOVES,
+        player_score=player_score,
+        opponent_score=opponent_score,
+        match_winner=match_winner,
+        last_round=last_round,
         error=session.pop("error", None),
     )
 
@@ -67,6 +94,7 @@ def new_game():
         "judge": Tuomari(),
         "rounds": [],
         "finished": False,
+        "switched": False,
     }
     session["game_id"] = game_id
     return redirect(url_for("index"))
@@ -92,26 +120,35 @@ def play():
         second_move = game["opponent"]._toisen_siirto(first_move)
 
     judge = game["judge"]
-    before = (judge.ekan_pisteet, judge.tokan_pisteet, judge.tasapelit)
-    judge.kirjaa_siirto(first_move, second_move)
-    after = (judge.ekan_pisteet, judge.tokan_pisteet, judge.tasapelit)
-    if after[2] > before[2]:
-        outcome = "Tasapeli"
-    elif after[0] > before[0]:
-        outcome = "Voitit kierroksen!"
+    before_player_score = judge.tokan_pisteet if game["switched"] else judge.ekan_pisteet
+    before_opponent_score = judge.ekan_pisteet if game["switched"] else judge.tokan_pisteet
+    if game["switched"]:
+        judge.kirjaa_siirto(second_move, first_move)
     else:
-        outcome = "Vastustaja voitti kierroksen."
+        judge.kirjaa_siirto(first_move, second_move)
+
+    after_player_score = judge.tokan_pisteet if game["switched"] else judge.ekan_pisteet
+    after_opponent_score = judge.ekan_pisteet if game["switched"] else judge.tokan_pisteet
+    if after_player_score > before_player_score:
+        winner_side = 2 if game["switched"] else 1
+    elif after_opponent_score > before_opponent_score:
+        winner_side = 1 if game["switched"] else 2
+    else:
+        winner_side = 0
 
     game["rounds"].append(
-        {"first": first_move, "second": second_move, "outcome": outcome}
+        {"first": first_move, "second": second_move, "winner_side": winner_side}
     )
     if judge.peli_paattynyt():
         game["finished"] = True
-        game["winner"] = (
-            "Sinä voitit pelin!"
-            if judge.voittaja() == 1
-            else "Vastustaja voitti pelin."
-        )
+    return redirect(url_for("index"))
+
+
+@app.post("/switch-sides")
+def switch_sides():
+    game = current_game()
+    if game is not None and not game["finished"]:
+        game["switched"] = not game["switched"]
     return redirect(url_for("index"))
 
 

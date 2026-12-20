@@ -45,23 +45,28 @@
             <form method="post" action="{{ url_for('reset') }}">
               <button class="text-button" type="submit">Uusi peli <span aria-hidden="true">↻</span></button>
             </form>
+            {% if not game.finished %}
+              <form method="post" action="{{ url_for('switch_sides') }}">
+                <button class="text-button" type="submit">Vaihda puolia <span aria-hidden="true">⇄</span></button>
+              </form>
+            {% endif %}
           </div>
 
           <div class="scoreboard" aria-label="Pelitilanne">
-            <div><span class="score-label">Sinä</span><strong>{{ game.judge.ekan_pisteet }}</strong></div>
+            <div><span class="score-label">Sinä</span><strong>{{ player_score }}</strong></div>
             <span class="score-divider">:</span>
-            <div><span class="score-label">Vastustaja</span><strong>{{ game.judge.tokan_pisteet }}</strong></div>
+            <div><span class="score-label">Vastustaja</span><strong>{{ opponent_score }}</strong></div>
             <div class="draw-score"><span class="score-label">Tasapelit</span><strong>{{ game.judge.tasapelit }}</strong></div>
           </div>
 
           {% if not game.finished %}
             <form method="post" action="{{ url_for('play') }}" class="move-form">
               {% if game.mode == 'pvp' %}
-                <label class="opponent-select" for="player-move">Ensimmäisen pelaajan siirto</label>
+                <label class="opponent-select" for="player-move">Sinun siirtosi</label>
                 <select id="player-move" name="move" required>
                   {% for move, name in moves.items() %}<option value="{{ move }}">{{ name }}</option>{% endfor %}
                 </select>
-                <label class="opponent-select" for="opponent-move">Toisen pelaajan siirto</label>
+                <label class="opponent-select" for="opponent-move">Vastustajan siirto</label>
                 <select id="opponent-move" name="opponent_move" required>
                   {% for move, name in moves.items() %}<option value="{{ move }}">{{ name }}</option>{% endfor %}
                 </select>
@@ -79,20 +84,20 @@
               {% endif %}
             </form>
           {% else %}
-            <p class="notice">{{ game.winner or 'Peli päättyi. Aloita uusi peli jatkaaksesi.' }}</p>
+            <p class="notice">{{ match_winner or 'Peli päättyi. Aloita uusi peli jatkaaksesi.' }}</p>
           {% endif %}
         </section>
 
-        {% if game.rounds %}
+        {% if last_round %}
           <section class="panel history-panel">
             <div class="section-heading">
               <p class="eyebrow">Viimeisin kierros</p>
-              <h2>{{ game.rounds[-1].outcome }}</h2>
+              <h2>{{ last_round.outcome }}</h2>
             </div>
             <div class="round-result">
-              <span>{{ moves[game.rounds[-1].first] }}</span>
+              <span>{{ moves[last_round.first] }}</span>
               <span class="versus">vs</span>
-              <span>{{ moves[game.rounds[-1].second] }}</span>
+              <span>{{ moves[last_round.second] }}</span>
             </div>
           </section>
         {% endif %}

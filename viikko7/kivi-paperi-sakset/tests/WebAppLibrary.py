@@ -43,6 +43,10 @@ class WebAppLibrary:
         response = self.client.post("/reset", follow_redirects=True)
         self._remember_page(response)
 
+    def switch_sides(self):
+        response = self.client.post("/switch-sides", follow_redirects=True)
+        self._remember_page(response)
+
     def page_should_contain(self, expected):
         if expected not in self.page:
             raise AssertionError(f"Expected page to contain {expected!r}")
@@ -54,7 +58,10 @@ class WebAppLibrary:
             raise AssertionError("There is no active game to check")
 
         judge = web.games[game_id]["judge"]
-        actual = (judge.ekan_pisteet, judge.tokan_pisteet, judge.tasapelit)
+        if web.games[game_id]["switched"]:
+            actual = (judge.tokan_pisteet, judge.ekan_pisteet, judge.tasapelit)
+        else:
+            actual = (judge.ekan_pisteet, judge.tokan_pisteet, judge.tasapelit)
         expected = (int(first_player), int(second_player), int(ties))
         if actual != expected:
             raise AssertionError(f"Expected score {expected}, got {actual}")

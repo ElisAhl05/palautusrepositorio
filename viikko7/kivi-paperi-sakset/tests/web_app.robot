@@ -51,3 +51,13 @@ Game Also Ends When The Opponent Wins Five Rounds
     Score Should Be    0    5    0
     Game Should Be Finished
     Page Should Contain    Vastustaja voitti pelin.
+
+Switching Sides Swaps Scores And Future Round Assignment
+    Start Game    pvp
+    Play Round    k    s
+    Score Should Be    1    0    0
+    Switch Sides
+    Score Should Be    0    1    0
+    Page Should Contain    <span class="score-label">Sinä</span><strong>0</strong>
+    Play Round    k    s
+    Score Should Be    1    1    0
