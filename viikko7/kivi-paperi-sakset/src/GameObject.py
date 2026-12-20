@@ -12,8 +12,16 @@ class GameObject:
         while self._onko_ok_siirto(ekan_siirto) and self._onko_ok_siirto(tokan_siirto):
             tuomari.kirjaa_siirto(ekan_siirto, tokan_siirto)
             print(tuomari)
+
+            voittaja = tuomari.voittaja()
+            if voittaja is not None:
+                pelaaja = "Ensimmäinen pelaaja" if voittaja == 1 else "Toinen pelaaja"
+                print(f"{pelaaja} voitti pelin!")
+                break
+
             ekan_siirto = self._ensimmasen_siirto()
             tokan_siirto = self._toisen_siirto(ekan_siirto)
+            print(f"Tietokone valitsi: {tokan_siirto}")
 
         print("Kiitos!")
         print(tuomari)

@@ -105,6 +105,13 @@ def play():
     game["rounds"].append(
         {"first": first_move, "second": second_move, "outcome": outcome}
     )
+    if judge.peli_paattynyt():
+        game["finished"] = True
+        game["winner"] = (
+            "Sinä voitit pelin!"
+            if judge.voittaja() == 1
+            else "Vastustaja voitti pelin."
+        )
     return redirect(url_for("index"))
 
 

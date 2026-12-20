@@ -79,7 +79,7 @@
               {% endif %}
             </form>
           {% else %}
-            <p class="notice">Peli päättyi. Aloita uusi peli jatkaaksesi.</p>
+            <p class="notice">{{ game.winner or 'Peli päättyi. Aloita uusi peli jatkaaksesi.' }}</p>
           {% endif %}
         </section>
 
