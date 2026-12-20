@@ -32,23 +32,42 @@ Invalid Move Ends The Game And Reset Clears It
     Reset Game
     Page Should Contain    Valitse vastustaja
 
-Game Ends When A Player Wins Five Rounds
+Game Needs A Two Point Lead After Reaching Three Wins
     Start Game    pvp
-    Repeat Keyword    5 times    Play Round    k    s
-    Score Should Be    5    0    0
+    Play Round    k    s
+    Play Round    k    p
+    Play Round    k    s
+    Play Round    k    p
+    Play Round    k    s
+    Score Should Be    3    2    0
+    Game Should Not Be Finished
+    Play Round    k    s
+    Score Should Be    4    2    0
     Game Should Be Finished
     Page Should Contain    Sinä voitit pelin!
     Play Round    s    k
-    Score Should Be    5    0    0
+    Score Should Be    4    2    0
 
-Game Also Ends When The Opponent Wins Five Rounds
+Opponent Also Needs A Two Point Lead After Three Wins
+    Start Game    pvp
+    Play Round    k    p
+    Play Round    k    s
+    Play Round    k    p
+    Play Round    k    s
+    Play Round    k    p
+    Score Should Be    2    3    0
+    Game Should Not Be Finished
+    Play Round    k    p
+    Score Should Be    2    4    0
+    Game Should Be Finished
+    Page Should Contain    Vastustaja voitti pelin.
+
+AI Game Stops At Three Wins With A Two Point Lead
     Start Game    ai
     Play Round    k
     Play Round    p
     Play Round    s
-    Play Round    k
-    Play Round    p
-    Score Should Be    0    5    0
+    Score Should Be    0    3    0
     Game Should Be Finished
     Page Should Contain    Vastustaja voitti pelin.
 

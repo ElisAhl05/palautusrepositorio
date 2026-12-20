@@ -71,6 +71,11 @@ class WebAppLibrary:
         if not game["finished"]:
             raise AssertionError("Expected the game to be finished")
 
+    def game_should_not_be_finished(self):
+        game = self._current_game()
+        if game["finished"]:
+            raise AssertionError("Expected the game to continue")
+
     def _current_game(self):
         with self.client.session_transaction() as browser_session:
             game_id = browser_session.get("game_id")
